@@ -115,6 +115,13 @@
       margin-top: 4px;
     }
 
+    .banner-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .score-board {
       display: flex;
       align-items: center;
@@ -130,6 +137,24 @@
       font-weight: 700;
       color: var(--mysql-orange);
       font-size: 1.1rem;
+    }
+
+    .btn-exit-game {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-exit-game:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
     }
 
     /* Hero sarlavha */
@@ -238,6 +263,18 @@
       color: #f3e8ff;
     }
 
+    .round-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: rgba(109, 40, 217, 0.35);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #fde68a;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--mysql-orange), #ea580c);
       color: #fff;
@@ -275,7 +312,7 @@
     .quiz-question {
       font-size: 1.15rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       line-height: 1.5;
     }
 
@@ -452,6 +489,69 @@
       min-height: 22px;
     }
 
+    /* ==================== YUTQAZGANDA / CHIQISHDA NATIJA MODALI ==================== */
+    .result-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 3, 18, 0.82);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .result-modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .result-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #160c47;
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .result-modal h3 {
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .result-modal p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .result-score-box {
+      background: rgba(9, 5, 29, 0.85);
+      border: 1px solid rgba(242, 145, 17, 0.5);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .result-score-num {
+      font-family: 'Fira Code', monospace;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--mysql-orange);
+    }
+
+    .result-breakdown {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #c4b5fd;
+      line-height: 1.6;
+    }
+
     /* ==================== BURCHAKDAGI "A.Sevinch yozish" / TALAB VA TAKLIFLAR ==================== */
     .feedback-fab {
       position: fixed;
@@ -592,7 +692,6 @@
       <path fill="rgba(124, 58, 237, 0.24)" d="M0,760 C280,660 560,860 940,720 C1180,630 1310,740 1440,680 L1440,900 L0,900 Z"></path>
       <path fill="rgba(242, 145, 17, 0.08)" d="M0,830 C360,770 720,890 1120,810 C1280,780 1380,820 1440,800 L1440,900 L0,900 Z"></path>
 
-      <!-- Chap va o'ng tomonda ma'lumotlar bazasi (DB) silindr ikonkalari -->
       <g stroke="rgba(167, 139, 250, 0.25)" stroke-width="2.5" fill="none">
         <ellipse cx="110" cy="430" rx="46" ry="14"/>
         <path d="M64 430 v85 a46 14 0 0 0 92 0 v-85"/>
@@ -624,8 +723,11 @@
           Andijon Davlat universiteti • Sun'iy intellekt texnologiyalari fakulteti • Axborot tizimlari va texnologiyalari yo'nalishi 2-bosqich talabasi
         </div>
       </div>
-      <div class="score-board">
-        Ball: <span id="totalScore">0</span>
+      <div class="banner-right">
+        <div class="score-board">
+          Ball: <span id="totalScore">0</span>
+        </div>
+        <button class="btn-exit-game" onclick="openResultModal('exit')">O'yindan chiqish</button>
       </div>
     </div>
 
@@ -639,21 +741,25 @@
 
     <!-- Bo'limlar menyusi -->
     <nav class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('quiz', this)">1. Tezkor Test</button>
+      <button class="tab-btn active" onclick="switchTab('quiz', this)">1. Tezkor Test (3 Raund)</button>
       <button class="tab-btn" onclick="switchTab('rain', this)">2. SQL Yomg'iri</button>
       <button class="tab-btn" onclick="switchTab('detective', this)">3. SQL Detektiv</button>
       <button class="tab-btn" onclick="switchTab('puzzle', this)">4. SQL Pazl</button>
       <button class="tab-btn" onclick="switchTab('hacker', this)">5. SQL Xaker</button>
     </nav>
 
-    <!-- 1. TEST -->
+    <!-- 1. TEST (18 SAVOL, 3 RAUND) -->
     <section id="quiz" class="game-panel active">
       <div class="panel-header">
-        <div class="panel-title">MySQL Interaktiv Test</div>
-        <div id="quizProgress" style="color: var(--mysql-orange); font-weight: 700;">Savol: 1 / 8</div>
+        <div class="panel-title">MySQL Interaktiv Test (18 ta savol • 3 Raund)</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="shuffleQuiz()">Aralashtirish</button>
+          <div id="quizProgress" style="color: var(--mysql-orange); font-weight: 700;">Savol: 1 / 18</div>
+        </div>
       </div>
+      <div class="round-badge" id="quizRoundBadge">1-Raund: Oson</div>
       <div class="quiz-question" id="quizQuestion"></div>
-      <div class="quiz-code-hint" id="quizCodeHint" style="display:none;"></div>
+      <div class="quiz-code-hint" id="quizCodeHint"></div>
       <div class="options-grid" id="quizOptions"></div>
       <div class="status-msg" id="quizStatus"></div>
     </section>
@@ -729,6 +835,22 @@
     </section>
   </div>
 
+  <!-- Yutqazganda yoki o'yindan chiqmoqchi bo'lganda natija oynasi -->
+  <div class="result-modal-backdrop" id="resultModal">
+    <div class="result-modal">
+      <h3 id="resultModalTitle">O'yin natijasi</h3>
+      <p id="resultModalDesc">Siz to'plagan umumiy ball:</p>
+      <div class="result-score-box">
+        <div class="result-score-num" id="modalTotalScore">0</div>
+        <div class="result-breakdown" id="modalBreakdown"></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closeResultModal(true)">Qayta boshlash</button>
+        <button class="btn-secondary" onclick="closeResultModal(false)">Davom etish</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Burchakdagi "A.Sevinch yozish" tugmasi -->
   <button class="feedback-fab" onclick="toggleFeedbackDrawer()">
     <span>A.Sevinch yozish</span>
@@ -746,7 +868,7 @@
     </div>
 
     <form onsubmit="addFeedback(event)">
-      <input type="text" id="fbName" class="fb-input" placeholder="Ismingiz (ixtiyoriy, masalan: Jasur)" maxlength="40" />
+      <input type="text" id="fbName" class="fb-input" placeholder="Ismingiz (masalan: Jasur)" maxlength="40" />
       <textarea id="fbText" class="fb-textarea" placeholder="Talab yoki taklifingizni shu yerga yozing..." required maxlength="300"></textarea>
       <button type="submit" class="btn-primary" style="width:100%;">Yozish va saqlash</button>
     </form>
@@ -755,36 +877,127 @@
   </aside>
 
   <script>
+    /* ==================== BALL VA NATIJA MODALI ==================== */
+    let scoreBySection = { quiz: 0, rain: 0, detective: 0, puzzle: 0, hacker: 0 };
+    let totalScore = 0;
+
+    function addScore(pts, section = 'quiz') {
+      totalScore += pts;
+      if (scoreBySection[section] !== undefined) {
+        scoreBySection[section] += pts;
+      }
+      document.getElementById('totalScore').textContent = totalScore;
+    }
+
+    function openResultModal(reason = 'exit') {
+      const titleEl = document.getElementById('resultModalTitle');
+      const descEl = document.getElementById('resultModalDesc');
+      if (reason === 'lost') {
+        titleEl.textContent = "O'yin tugadi (Jon qolmadi)";
+        descEl.textContent = "Yutqazdingiz, lekin harakat davom etadi! Siz to'plagan ball:";
+      } else {
+        titleEl.textContent = "O'yindan chiqish natijasi";
+        descEl.textContent = "Hozirgacha to'plagan umumiy ballingiz:";
+      }
+
+      document.getElementById('modalTotalScore').textContent = totalScore + " ball";
+      document.getElementById('modalBreakdown').innerHTML =
+        `Test: ${scoreBySection.quiz} • Yomg'ir: ${scoreBySection.rain} • Detektiv: ${scoreBySection.detective}<br>` +
+        `Pazl: ${scoreBySection.puzzle} • Xaker: ${scoreBySection.hacker}`;
+
+      document.getElementById('resultModal').classList.add('open');
+    }
+
+    function closeResultModal(restartAll) {
+      document.getElementById('resultModal').classList.remove('open');
+      if (restartAll) {
+        totalScore = 0;
+        scoreBySection = { quiz: 0, rain: 0, detective: 0, puzzle: 0, hacker: 0 };
+        document.getElementById('totalScore').textContent = 0;
+        currentQuiz = 0;
+        loadQuiz();
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
     /* ==================== TALAB VA TAKLIFLAR (A.Sevinch yozish) ==================== */
-    const STORAGE_KEY = 'asevinch_mysql_talab_takliflar_v1';
+    const STORAGE_KEY = 'asevinch_mysql_talab_takliflar_v2';
+    // Agar barcha foydalanuvchilar uchun umumiy bulutli baza (JSONBin) ulamoqchi bo'lsangiz:
+    const CLOUD_BIN_ID = '';
+    const CLOUD_ACCESS_KEY = '';
+
+    let memoryFeedbacks = [
+      {
+        author: "A.Sevinch",
+        text: "Assalomu alaykum! Sayt yuzasidan talab va takliflaringizni shu yerda yozib qoldirishingiz mumkin.",
+        time: "Bugun"
+      }
+    ];
 
     function toggleFeedbackDrawer() {
       document.getElementById('feedbackDrawer').classList.toggle('open');
+      renderFeedbacks();
     }
 
     function getFeedbacks() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return [
-        {
-          author: "A.Sevinch",
-          text: "Assalomu alaykum! Sayt yuzasidan talab va takliflaringizni shu yerda yozib qoldirishingiz mumkin.",
-          time: "Bugun"
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            memoryFeedbacks = parsed;
+            return parsed;
+          }
         }
-      ];
+      } catch (e) {}
+      return memoryFeedbacks;
     }
 
     function saveFeedbacks(list) {
+      memoryFeedbacks = list;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+
+      if (CLOUD_BIN_ID && CLOUD_ACCESS_KEY) {
+        fetch(`https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Access-Key': CLOUD_ACCESS_KEY
+          },
+          body: JSON.stringify({ feedbacks: list })
+        }).catch(() => {});
+      }
+    }
+
+    async function loadCloudFeedbacksIfConfigured() {
+      if (!CLOUD_BIN_ID || !CLOUD_ACCESS_KEY) return;
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}/latest`, {
+          headers: { 'X-Access-Key': CLOUD_ACCESS_KEY }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.record && Array.isArray(data.record.feedbacks) && data.record.feedbacks.length) {
+            memoryFeedbacks = data.record.feedbacks;
+            try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryFeedbacks)); } catch (e) {}
+            renderFeedbacks();
+          }
+        }
       } catch (e) {}
     }
 
     function renderFeedbacks() {
       const list = getFeedbacks();
       const container = document.getElementById('fbList');
+      if (!container) return;
       container.innerHTML = '';
 
       list.slice().reverse().forEach(item => {
@@ -812,8 +1025,7 @@
       const now = new Date();
       const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      const list = getFeedbacks();
-      list.push({ author, text, time });
+      const list = [...getFeedbacks(), { author, text, time }];
       saveFeedbacks(list);
       renderFeedbacks();
 
@@ -821,7 +1033,7 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -829,80 +1041,52 @@
     }
 
     renderFeedbacks();
+    loadCloudFeedbacksIfConfigured();
 
-    /* ==================== BALL VA TAB BOSHQARUVI ==================== */
-    let totalScore = 0;
-    function addScore(pts) {
-      totalScore += pts;
-      document.getElementById('totalScore').textContent = totalScore;
-    }
+    /* ==================== 1. TEZKOR TEST (18 SAVOL, 3 RAUND) ==================== */
+    const initialQuizData = [
+      // 1-RAUND: OSON (1-6)
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvaldan barcha ma'lumotlarni tanlab olish uchun qaysi buyruq ishlatiladi?", hint: "____ * FROM talabalar;", options: ["SELECT", "EXTRACT", "GET ALL", "OPEN"], answer: 0 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Ma'lumotlarni shart bo'yicha filtrlash buyrug'i qaysi?", hint: "SELECT * FROM xodimlar ____ maosh > 5000000;", options: ["FILTER", "WHERE", "IF", "SEARCH"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvalga yangi yozuv qo'shish uchun qaysi buyruq qo'llaniladi?", hint: "____ ____ talabalar (ism, kurs) VALUES ('Ali', 2);", options: ["ADD RECORD", "INSERT INTO", "PUSH TO", "UPDATE SET"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Mavjud ma'lumotni o'zgartirish buyrug'i qaysi?", hint: "____ talabalar SET baho = 5 WHERE id = 10;", options: ["MODIFY", "CHANGE", "ALTER", "UPDATE"], answer: 3 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvaldan qatorni o'chirish uchun qaysi buyruq yoziladi?", hint: "____ FROM mijozlar WHERE id = 4;", options: ["REMOVE", "DELETE", "DROP ROW", "CLEAR"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Qatorlar sonini hisoblovchi funksiya qaysi?", hint: "SELECT ____(*) FROM buyurtmalar;", options: ["SUM()", "TOTAL()", "COUNT()", "NUMBER()"], answer: 2 },
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
-    }
+      // 2-RAUND: O'RTACHA / MURAKKABROQ (7-12)
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Natijalarni kamayish tartibida saralash uchun qaysi kalit so'zlar ishlatiladi?", hint: "SELECT * FROM kitoblar ____ ____ narx ____;", options: ["SORT BY / ASC", "ORDER BY / DESC", "GROUP BY / DESC", "RANK BY / LOW"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Takrorlanuvchi qiymatlarsiz noyob natija olish kalit so'zi qaysi?", hint: "SELECT ____ shahar FROM mijozlar;", options: ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Faqat dastlabki 5 ta natijani olish uchun qaysi kalit so'z ishlatiladi?", hint: "SELECT * FROM mahsulotlar ____ 5;", options: ["TOP 5", "LIMIT 5", "FIRST 5", "MAX 5"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Ma'lum bir oraliqdagi qiymatlarni tekshirish operatori qaysi?", hint: "SELECT * FROM mahsulotlar WHERE narx ____ 100 AND 500;", options: ["IN", "BETWEEN", "RANGE", "LIKE"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Matn ichidan 'Ali' bilan boshlanuvchilarni qidirish sharti:", hint: "SELECT * FROM talabalar WHERE ism ____ 'Ali%';", options: ["MATCH", "LIKE", "CONTAINS", "STARTS"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Guruhlangan natijalarga shart qo'yish uchun nima ishlatiladi?", hint: "SELECT bolim, COUNT(*) FROM xodimlar GROUP BY bolim ____ COUNT(*) > 3;", options: ["WHERE", "HAVING", "FILTER", "IF"], answer: 1 },
 
-    /* ==================== 1. TEZKOR TEST ==================== */
-    const quizData = [
-      {
-        q: "Jadvaldan barcha ma'lumotlarni tanlab olish uchun qaysi buyruq ishlatiladi?",
-        hint: "____ * FROM talabalar;",
-        options: ["SELECT", "EXTRACT", "GET ALL", "OPEN"],
-        answer: 0
-      },
-      {
-        q: "Ma'lumotlarni shart bo'yicha filtrlash buyrug'i qaysi?",
-        hint: "SELECT * FROM xodimlar ____ maosh > 5000000;",
-        options: ["FILTER", "WHERE", "IF", "SEARCH"],
-        answer: 1
-      },
-      {
-        q: "Jadvalga yangi yozuv qo'shish uchun qaysi buyruq qo'llaniladi?",
-        hint: "____ ____ talabalar (ism, kurs) VALUES ('Ali', 2);",
-        options: ["ADD RECORD", "INSERT INTO", "PUSH TO", "UPDATE SET"],
-        answer: 1
-      },
-      {
-        q: "Natijalarni tartiblash (saralash) uchun qaysi kalit so'z ishlatiladi?",
-        hint: "SELECT * FROM kitoblar ____ ____ narx DESC;",
-        options: ["SORT BY", "ALIGN BY", "ORDER BY", "GROUP BY"],
-        answer: 2
-      },
-      {
-        q: "Mavjud ma'lumotni o'zgartirish buyrug'i qaysi?",
-        hint: "____ talabalar SET baho = 5 WHERE id = 10;",
-        options: ["MODIFY", "CHANGE", "ALTER", "UPDATE"],
-        answer: 3
-      },
-      {
-        q: "Jadvaldan qatorni o'chirish uchun qaysi buyruq yoziladi?",
-        hint: "____ FROM mijozlar WHERE id = 4;",
-        options: ["REMOVE", "DELETE", "DROP ROW", "CLEAR"],
-        answer: 1
-      },
-      {
-        q: "Qatorlar sonini hisoblovchi funksiya qaysi?",
-        hint: "SELECT ____(*) FROM buyurtmalar;",
-        options: ["SUM()", "TOTAL()", "COUNT()", "NUMBER()"],
-        answer: 2
-      },
-      {
-        q: "Takrorlanuvchi qiymatlarsiz noyob natija olish kalit so'zi:",
-        hint: "SELECT ____ shahar FROM mijozlar;",
-        options: ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"],
-        answer: 1
-      }
+      // 3-RAUND: QIYINROQ (13-18)
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Ikki jadvaldagi mos keluvchi yozuvlarni birlashtirish uchun qaysi JOIN ishlatiladi?", hint: "SELECT * FROM talabalar ____ baholar ON talabalar.id = baholar.talaba_id;", options: ["INNER JOIN", "CROSS UNION", "FULL MERGE", "OUTER LINK"], answer: 0 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Jadval tuzilishiga yangi ustun qo'shish buyrug'i qaysi?", hint: "____ TABLE talabalar ADD COLUMN telefon VARCHAR(20);", options: ["UPDATE", "ALTER", "MODIFY", "CHANGE"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Jadvaldagi barcha qatorlarni tezda tozalab, hisoblagichni nolga tushiruvchi buyruq:", hint: "____ TABLE vaqtinchalik_log;", options: ["DELETE ALL", "TRUNCATE", "DROP ROWS", "ERASE"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "NULL qiymatga teng emasligini tekshirishning to'g'ri sintaksisi qaysi?", hint: "SELECT * FROM mijozlar WHERE email ____ ____ ____;", options: ["!= NULL", "= NOT NULL", "IS NOT NULL", "<> NULL"], answer: 2 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Birlamchi kalit (Primary Key) ning asosiy xususiyati qaysi?", hint: "PRIMARY KEY ustuni...", options: ["Takrorlanishi mumkin", "Noyob (UNIQUE) va NULL bo'lmaydi", "Faqat matn bo'ladi", "Avtomatik o'chiriladi"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Bir nechta tranzaksiyani birgalikda tasdiqlash buyrug'i qaysi?", hint: "START TRANSACTION; ... ____;", options: ["SAVE", "COMMIT", "APPLY", "PUSH"], answer: 1 }
     ];
 
+    let quizData = [...initialQuizData];
     let currentQuiz = 0;
     let quizLocked = false;
+
+    function shuffleQuiz() {
+      quizData = [...initialQuizData].sort(() => Math.random() - 0.5);
+      currentQuiz = 0;
+      loadQuiz();
+      document.getElementById('quizStatus').style.color = '#fde68a';
+      document.getElementById('quizStatus').textContent = "Savollar aralashtirildi! 1-savoldan boshlang.";
+    }
 
     function loadQuiz() {
       quizLocked = false;
       const item = quizData[currentQuiz];
       document.getElementById('quizProgress').textContent = `Savol: ${currentQuiz + 1} / ${quizData.length}`;
+      document.getElementById('quizRoundBadge').textContent = `${item.roundLabel} (+${item.pts} ball)`;
       document.getElementById('quizQuestion').textContent = item.q;
       const hintEl = document.getElementById('quizCodeHint');
       hintEl.style.display = 'block';
@@ -924,15 +1108,16 @@
     function checkQuizAnswer(selectedIdx, btn) {
       if (quizLocked) return;
       quizLocked = true;
-      const correctIdx = quizData[currentQuiz].answer;
+      const item = quizData[currentQuiz];
+      const correctIdx = item.answer;
       const allBtns = document.querySelectorAll('#quizOptions .option-btn');
       const status = document.getElementById('quizStatus');
 
       if (selectedIdx === correctIdx) {
         btn.classList.add('correct');
         status.style.color = 'var(--success)';
-        status.textContent = "To'g'ri! (+10 ball) Keyingi savolga o'tilmoqda...";
-        addScore(10);
+        status.textContent = `To'g'ri! (+${item.pts} ball) Keyingi savolga o'tilmoqda...`;
+        addScore(item.pts, 'quiz');
       } else {
         btn.classList.add('wrong');
         allBtns[correctIdx].classList.add('correct');
@@ -943,7 +1128,7 @@
       setTimeout(() => {
         currentQuiz = (currentQuiz + 1) % quizData.length;
         loadQuiz();
-      }, 1600);
+      }, 1500);
     }
     loadQuiz();
 
@@ -1008,7 +1193,8 @@
             clearInterval(spawnInterval);
             document.getElementById('rainInput').disabled = true;
             document.getElementById('rainStatus').style.color = 'var(--danger)';
-            document.getElementById('rainStatus').textContent = "O'yin tugadi. Qayta boshlash uchun 'Boshlash' tugmasini bosing.";
+            document.getElementById('rainStatus').textContent = "Yutqazdingiz! Natija oynasi ko'rsatilmoqda...";
+            openResultModal('lost');
             break;
           }
         }
@@ -1023,7 +1209,7 @@
         activeWords[idx].el.remove();
         activeWords.splice(idx, 1);
         this.value = '';
-        addScore(15);
+        addScore(15, 'rain');
         document.getElementById('rainStatus').style.color = 'var(--success)';
         document.getElementById('rainStatus').textContent = `"${typed}" to'g'ri yozildi (+15 ball)`;
       }
@@ -1088,7 +1274,7 @@
         status.textContent = "To'g'ri so'rov! Natija quyida chiqarildi (+25 ball).";
         wrap.style.display = 'block';
         renderTable(document.getElementById('detectiveResultTable'), c.result);
-        addScore(25);
+        addScore(25, 'detective');
       } else {
         status.style.color = 'var(--danger)';
         status.textContent = `Shart mos kelmadi. Masalan: SELECT * FROM ${c.tableName} WHERE ...`;
@@ -1159,7 +1345,7 @@
       if (selectedTokens.join(' ') === window.currentPuzzleTokens.join(' ')) {
         status.style.color = 'var(--success)';
         status.textContent = "Ajoyib! So'rov to'g'ri yig'ildi (+20 ball).";
-        addScore(20);
+        addScore(20, 'puzzle');
       } else {
         status.style.color = 'var(--danger)';
         status.textContent = "Tartibda xato bor. 'Tozalash' tugmasini bosib qayta urinib ko'ring.";
@@ -1202,7 +1388,7 @@
       if (userFix === h.fix) {
         status.style.color = 'var(--success)';
         status.textContent = "Xato tuzatildi! (+20 ball)";
-        addScore(20);
+        addScore(20, 'hacker');
         hackerIdx = (hackerIdx + 1) % hackerLevels.length;
       } else {
         status.style.color = 'var(--danger)';
@@ -1213,4 +1399,3 @@
   </script>
 </body>
 </html>
-
