@@ -1,1 +1,1216 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MySQL Coding Game — A.Sevinch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0b0724;
+      --bg-indigo: #1a1053;
+      --purple-glow: #6d28d9;
+      --violet-wave: #4c1d95;
+      --mysql-orange: #f29111;
+      --mysql-cyan: #38bdf8;
+      --card-bg: rgba(18, 12, 52, 0.78);
+      --border-glow: rgba(167, 139, 250, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Rasm uslubidagi to'lqinli + DB + kod belgili fon */
+    .wave-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(109, 40, 217, 0.45), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(242, 145, 17, 0.16), transparent 45%),
+        linear-gradient(135deg, #09051d 0%, #170d47 50%, #110938 100%);
+      overflow: hidden;
+    }
+
+    .wave-svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    .floating-code-tag {
+      position: fixed;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      color: rgba(167, 139, 250, 0.22);
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 20px 100px;
+    }
+
+    /* Mualliflik banneri */
+    .author-banner {
+      background: rgba(23, 13, 71, 0.85);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 14px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .author-info h3 {
+      font-size: 1.05rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .author-badge {
+      background: linear-gradient(135deg, var(--mysql-orange), #d97706);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .author-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .score-board {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(9, 5, 29, 0.75);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(242, 145, 17, 0.45);
+    }
+
+    .score-board span {
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      color: var(--mysql-orange);
+      font-size: 1.1rem;
+    }
+
+    /* Hero sarlavha */
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .hero-brand {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-brand .my-part {
+      color: #ffffff;
+    }
+
+    .hero-brand .sql-part {
+      color: var(--mysql-orange);
+    }
+
+    .hero-sub {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      margin-top: 4px;
+    }
+
+    .hero-tagline {
+      color: #c4b5fd;
+      font-size: 0.98rem;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Menyular */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: var(--text-main);
+      padding: 13px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--mysql-orange);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #6d28d9, #4338ca);
+      border-color: #c4b5fd;
+      box-shadow: 0 0 22px rgba(109, 40, 217, 0.55);
+      color: #fff;
+    }
+
+    /* O'yin panellari */
+    .game-panel {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 26px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .game-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f3e8ff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--mysql-orange), #ea580c);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(109, 40, 217, 0.28);
+      color: #e9d5ff;
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(109, 40, 217, 0.45);
+    }
+
+    /* Test */
+    .quiz-question {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .quiz-code-hint {
+      font-family: 'Fira Code', monospace;
+      background: rgba(9, 5, 29, 0.9);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--mysql-orange);
+      margin-bottom: 16px;
+      color: #fde68a;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      background: rgba(11, 7, 36, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: left;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--mysql-orange);
+      background: rgba(109, 40, 217, 0.3);
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.25) !important;
+      border-color: var(--success) !important;
+      color: #6ee7b7;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.25) !important;
+      border-color: var(--danger) !important;
+      color: #fca5a5;
+    }
+
+    /* Yomg'ir o'yini */
+    .rain-arena {
+      position: relative;
+      height: 350px;
+      background: rgba(9, 5, 29, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .falling-word {
+      position: absolute;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 6px 14px;
+      background: rgba(109, 40, 217, 0.45);
+      border: 1px solid var(--mysql-orange);
+      border-radius: 8px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .rain-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: rgba(9, 5, 29, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.45);
+      color: #fff;
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .code-input:focus {
+      border-color: var(--mysql-orange);
+    }
+
+    /* Jadval va pazl va xaker */
+    .db-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: 10px;
+      border: 1px solid rgba(167, 139, 250, 0.25);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+    }
+
+    th {
+      background: rgba(109, 40, 217, 0.4);
+      color: #fde68a;
+    }
+
+    .puzzle-dropzone {
+      min-height: 60px;
+      background: rgba(9, 5, 29, 0.9);
+      border: 2px dashed rgba(167, 139, 250, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .puzzle-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .puzzle-chip {
+      font-family: 'Fira Code', monospace;
+      background: rgba(109, 40, 217, 0.35);
+      border: 1px solid #a78bfa;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .puzzle-chip:hover {
+      background: var(--mysql-orange);
+      border-color: var(--mysql-orange);
+    }
+
+    .bug-box {
+      background: rgba(9, 5, 29, 0.95);
+      border: 1px solid var(--danger);
+      padding: 14px;
+      border-radius: 12px;
+      font-family: 'Fira Code', monospace;
+      color: #fca5a5;
+      margin-bottom: 12px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    /* ==================== BURCHAKDAGI "A.Sevinch yozish" / TALAB VA TAKLIFLAR ==================== */
+    .feedback-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--mysql-orange), #d97706);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(242, 145, 17, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .feedback-fab:hover {
+      transform: translateY(-3px);
+    }
+
+    .feedback-drawer {
+      display: none;
+      position: fixed;
+      right: 22px;
+      bottom: 82px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      max-height: 75vh;
+      overflow-y: auto;
+      z-index: 50;
+      background: #140b42;
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(18px);
+    }
+
+    .feedback-drawer.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+    }
+
+    .drawer-top h4 {
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .drawer-top p {
+      color: #fde68a;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .close-drawer {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .fb-input, .fb-textarea {
+      width: 100%;
+      background: rgba(9, 5, 29, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .fb-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .fb-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fb-item {
+      background: rgba(9, 5, 29, 0.75);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .fb-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #c4b5fd;
+      margin-bottom: 4px;
+    }
+
+    .fb-item-author {
+      font-weight: 700;
+      color: var(--mysql-orange);
+    }
+
+    .fb-item-text {
+      font-size: 0.88rem;
+      color: #f8fafc;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Orqa fon: binafsha to'lqinlar + bazalar + kod belgilari -->
+  <div class="wave-bg">
+    <svg class="wave-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path fill="rgba(109, 40, 217, 0.32)" d="M0,120 C320,240 520,20 920,140 C1180,210 1320,90 1440,150 L1440,0 L0,0 Z"></path>
+      <path fill="rgba(124, 58, 237, 0.24)" d="M0,760 C280,660 560,860 940,720 C1180,630 1310,740 1440,680 L1440,900 L0,900 Z"></path>
+      <path fill="rgba(242, 145, 17, 0.08)" d="M0,830 C360,770 720,890 1120,810 C1280,780 1380,820 1440,800 L1440,900 L0,900 Z"></path>
+
+      <!-- Chap va o'ng tomonda ma'lumotlar bazasi (DB) silindr ikonkalari -->
+      <g stroke="rgba(167, 139, 250, 0.25)" stroke-width="2.5" fill="none">
+        <ellipse cx="110" cy="430" rx="46" ry="14"/>
+        <path d="M64 430 v85 a46 14 0 0 0 92 0 v-85"/>
+        <path d="M64 458 a46 14 0 0 0 92 0"/>
+        <path d="M64 486 a46 14 0 0 0 92 0"/>
+
+        <ellipse cx="1330" cy="430" rx="46" ry="14"/>
+        <path d="M1284 430 v85 a46 14 0 0 0 92 0 v-85"/>
+        <path d="M1284 458 a46 14 0 0 0 92 0"/>
+        <path d="M1284 486 a46 14 0 0 0 92 0"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="floating-code-tag" style="top: 16%; left: 16%; font-size: 1.6rem;">&lt;/&gt;</div>
+  <div class="floating-code-tag" style="top: 18%; right: 16%; font-size: 1.6rem;">{}</div>
+  <div class="floating-code-tag" style="bottom: 22%; right: 18%; font-size: 1.6rem;">&lt;/&gt;</div>
+  <div class="floating-code-tag" style="bottom: 24%; left: 18%; font-size: 1.5rem;">+</div>
+
+  <div class="container">
+    <!-- Mualliflik ma'lumoti -->
+    <div class="author-banner">
+      <div class="author-info">
+        <h3>
+          <span>Akramova Sevinchbonu</span>
+          <span class="author-badge">A.Sevinch</span>
+        </h3>
+        <div class="author-sub">
+          Andijon Davlat universiteti • Sun'iy intellekt texnologiyalari fakulteti • Axborot tizimlari va texnologiyalari yo'nalishi 2-bosqich talabasi
+        </div>
+      </div>
+      <div class="score-board">
+        Ball: <span id="totalScore">0</span>
+      </div>
+    </div>
+
+    <header>
+      <div class="hero-brand">
+        <span class="my-part">My</span><span class="sql-part">SQL</span>
+      </div>
+      <div class="hero-sub">Coding Game</div>
+      <div class="hero-tagline">Play • Learn • Master</div>
+    </header>
+
+    <!-- Bo'limlar menyusi -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('quiz', this)">1. Tezkor Test</button>
+      <button class="tab-btn" onclick="switchTab('rain', this)">2. SQL Yomg'iri</button>
+      <button class="tab-btn" onclick="switchTab('detective', this)">3. SQL Detektiv</button>
+      <button class="tab-btn" onclick="switchTab('puzzle', this)">4. SQL Pazl</button>
+      <button class="tab-btn" onclick="switchTab('hacker', this)">5. SQL Xaker</button>
+    </nav>
+
+    <!-- 1. TEST -->
+    <section id="quiz" class="game-panel active">
+      <div class="panel-header">
+        <div class="panel-title">MySQL Interaktiv Test</div>
+        <div id="quizProgress" style="color: var(--mysql-orange); font-weight: 700;">Savol: 1 / 8</div>
+      </div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-code-hint" id="quizCodeHint" style="display:none;"></div>
+      <div class="options-grid" id="quizOptions"></div>
+      <div class="status-msg" id="quizStatus"></div>
+    </section>
+
+    <!-- 2. SQL YOMG'IRI -->
+    <section id="rain" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Yomg'iri (Tez va xatosiz yozish)</div>
+        <div>
+          <span style="margin-right:14px;">Jon: <b id="rainLives" style="color:var(--danger)">3</b></span>
+          <button class="btn-primary" onclick="startRainGame()">Boshlash</button>
+        </div>
+      </div>
+      <p style="color:var(--text-muted); margin-bottom:12px; font-size:0.9rem;">
+        Tepadan tushayotgan MySQL buyruqlarini pastga yetmasidan xatosiz yozing:
+      </p>
+      <div class="rain-arena" id="rainArena"></div>
+      <div class="rain-controls">
+        <input type="text" id="rainInput" class="code-input" placeholder="MySQL so'zini yozing..." disabled autocomplete="off" />
+      </div>
+      <div class="status-msg" id="rainStatus"></div>
+    </section>
+
+    <!-- 3. SQL DETEKTIV -->
+    <section id="detective" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Detektiv</div>
+        <button class="btn-secondary" onclick="nextDetectiveCase()">Keyingi topshiriq</button>
+      </div>
+      <p id="detectiveStory" style="font-size:1.02rem; margin-bottom:12px;"></p>
+      <div class="db-table-wrap">
+        <table id="detectiveTable"></table>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <input type="text" id="detectiveInput" class="code-input" placeholder="Masalan: SELECT * FROM xodimlar WHERE ..." />
+        <button class="btn-primary" onclick="runDetectiveQuery()">Tekshirish</button>
+      </div>
+      <div class="status-msg" id="detectiveStatus"></div>
+      <div class="db-table-wrap" id="detectiveResultWrap" style="display:none;">
+        <table id="detectiveResultTable"></table>
+      </div>
+    </section>
+
+    <!-- 4. SQL PAZL -->
+    <section id="puzzle" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Pazl</div>
+        <button class="btn-secondary" onclick="loadPuzzle()">Boshqa pazl</button>
+      </div>
+      <p id="puzzleTask" style="margin-bottom:12px; font-size:1.02rem;"></p>
+      <div class="puzzle-dropzone" id="puzzleDropzone"></div>
+      <div class="puzzle-bank" id="puzzleBank"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary" onclick="checkPuzzle()">Tekshirish</button>
+        <button class="btn-secondary" onclick="resetCurrentPuzzle()">Tozalash</button>
+      </div>
+      <div class="status-msg" id="puzzleStatus"></div>
+    </section>
+
+    <!-- 5. SQL XAKER -->
+    <section id="hacker" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Xaker (Xatoni tuzatish)</div>
+        <button class="btn-secondary" onclick="loadHackerLevel()">Keyingi xato</button>
+      </div>
+      <p id="hackerDesc" style="margin-bottom:10px; color:var(--text-muted);"></p>
+      <div class="bug-box" id="hackerBugCode"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="hackerInput" class="code-input" placeholder="To'g'rilangan kodni yozing..." />
+        <button class="btn-primary" onclick="checkHackerFix()">Tuzatish</button>
+      </div>
+      <div class="status-msg" id="hackerStatus"></div>
+    </section>
+  </div>
+
+  <!-- Burchakdagi "A.Sevinch yozish" tugmasi -->
+  <button class="feedback-fab" onclick="toggleFeedbackDrawer()">
+    <span>A.Sevinch yozish</span>
+    <span style="font-size:0.8rem; opacity:0.95;">• Talab va takliflar</span>
+  </button>
+
+  <!-- Ochiladigan Talab va Takliflar oynasi -->
+  <aside class="feedback-drawer" id="feedbackDrawer">
+    <div class="drawer-top">
+      <div>
+        <h4>Talab va takliflar</h4>
+        <p>A.Sevinch yozish — fikr va takliflaringizni qoldiring</p>
+      </div>
+      <button class="close-drawer" onclick="toggleFeedbackDrawer()">✕</button>
+    </div>
+
+    <form onsubmit="addFeedback(event)">
+      <input type="text" id="fbName" class="fb-input" placeholder="Ismingiz (ixtiyoriy, masalan: Jasur)" maxlength="40" />
+      <textarea id="fbText" class="fb-textarea" placeholder="Talab yoki taklifingizni shu yerga yozing..." required maxlength="300"></textarea>
+      <button type="submit" class="btn-primary" style="width:100%;">Yozish va saqlash</button>
+    </form>
+
+    <div class="fb-list" id="fbList"></div>
+  </aside>
+
+  <script>
+    /* ==================== TALAB VA TAKLIFLAR (A.Sevinch yozish) ==================== */
+    const STORAGE_KEY = 'asevinch_mysql_talab_takliflar_v1';
+
+    function toggleFeedbackDrawer() {
+      document.getElementById('feedbackDrawer').classList.toggle('open');
+    }
+
+    function getFeedbacks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        {
+          author: "A.Sevinch",
+          text: "Assalomu alaykum! Sayt yuzasidan talab va takliflaringizni shu yerda yozib qoldirishingiz mumkin.",
+          time: "Bugun"
+        }
+      ];
+    }
+
+    function saveFeedbacks(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function renderFeedbacks() {
+      const list = getFeedbacks();
+      const container = document.getElementById('fbList');
+      container.innerHTML = '';
+
+      list.slice().reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'fb-item';
+        div.innerHTML = `
+          <div class="fb-item-head">
+            <span class="fb-item-author">${escapeHtml(item.author)}</span>
+            <span>${escapeHtml(item.time)}</span>
+          </div>
+          <div class="fb-item-text">${escapeHtml(item.text)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addFeedback(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('fbName');
+      const textInput = document.getElementById('fbText');
+      const author = nameInput.value.trim() || 'Mehmon';
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const list = getFeedbacks();
+      list.push({ author, text, time });
+      saveFeedbacks(list);
+      renderFeedbacks();
+
+      textInput.value = '';
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderFeedbacks();
+
+    /* ==================== BALL VA TAB BOSHQARUVI ==================== */
+    let totalScore = 0;
+    function addScore(pts) {
+      totalScore += pts;
+      document.getElementById('totalScore').textContent = totalScore;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    /* ==================== 1. TEZKOR TEST ==================== */
+    const quizData = [
+      {
+        q: "Jadvaldan barcha ma'lumotlarni tanlab olish uchun qaysi buyruq ishlatiladi?",
+        hint: "____ * FROM talabalar;",
+        options: ["SELECT", "EXTRACT", "GET ALL", "OPEN"],
+        answer: 0
+      },
+      {
+        q: "Ma'lumotlarni shart bo'yicha filtrlash buyrug'i qaysi?",
+        hint: "SELECT * FROM xodimlar ____ maosh > 5000000;",
+        options: ["FILTER", "WHERE", "IF", "SEARCH"],
+        answer: 1
+      },
+      {
+        q: "Jadvalga yangi yozuv qo'shish uchun qaysi buyruq qo'llaniladi?",
+        hint: "____ ____ talabalar (ism, kurs) VALUES ('Ali', 2);",
+        options: ["ADD RECORD", "INSERT INTO", "PUSH TO", "UPDATE SET"],
+        answer: 1
+      },
+      {
+        q: "Natijalarni tartiblash (saralash) uchun qaysi kalit so'z ishlatiladi?",
+        hint: "SELECT * FROM kitoblar ____ ____ narx DESC;",
+        options: ["SORT BY", "ALIGN BY", "ORDER BY", "GROUP BY"],
+        answer: 2
+      },
+      {
+        q: "Mavjud ma'lumotni o'zgartirish buyrug'i qaysi?",
+        hint: "____ talabalar SET baho = 5 WHERE id = 10;",
+        options: ["MODIFY", "CHANGE", "ALTER", "UPDATE"],
+        answer: 3
+      },
+      {
+        q: "Jadvaldan qatorni o'chirish uchun qaysi buyruq yoziladi?",
+        hint: "____ FROM mijozlar WHERE id = 4;",
+        options: ["REMOVE", "DELETE", "DROP ROW", "CLEAR"],
+        answer: 1
+      },
+      {
+        q: "Qatorlar sonini hisoblovchi funksiya qaysi?",
+        hint: "SELECT ____(*) FROM buyurtmalar;",
+        options: ["SUM()", "TOTAL()", "COUNT()", "NUMBER()"],
+        answer: 2
+      },
+      {
+        q: "Takrorlanuvchi qiymatlarsiz noyob natija olish kalit so'zi:",
+        hint: "SELECT ____ shahar FROM mijozlar;",
+        options: ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"],
+        answer: 1
+      }
+    ];
+
+    let currentQuiz = 0;
+    let quizLocked = false;
+
+    function loadQuiz() {
+      quizLocked = false;
+      const item = quizData[currentQuiz];
+      document.getElementById('quizProgress').textContent = `Savol: ${currentQuiz + 1} / ${quizData.length}`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      const hintEl = document.getElementById('quizCodeHint');
+      hintEl.style.display = 'block';
+      hintEl.textContent = item.hint;
+
+      const optBox = document.getElementById('quizOptions');
+      optBox.innerHTML = '';
+      document.getElementById('quizStatus').textContent = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = `${['A', 'B', 'C', 'D'][idx]}) ${opt}`;
+        btn.onclick = () => checkQuizAnswer(idx, btn);
+        optBox.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(selectedIdx, btn) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const correctIdx = quizData[currentQuiz].answer;
+      const allBtns = document.querySelectorAll('#quizOptions .option-btn');
+      const status = document.getElementById('quizStatus');
+
+      if (selectedIdx === correctIdx) {
+        btn.classList.add('correct');
+        status.style.color = 'var(--success)';
+        status.textContent = "To'g'ri! (+10 ball) Keyingi savolga o'tilmoqda...";
+        addScore(10);
+      } else {
+        btn.classList.add('wrong');
+        allBtns[correctIdx].classList.add('correct');
+        status.style.color = 'var(--danger)';
+        status.textContent = "Noto'g'ri. To'g'ri javob yashil rangda ko'rsatildi.";
+      }
+
+      setTimeout(() => {
+        currentQuiz = (currentQuiz + 1) % quizData.length;
+        loadQuiz();
+      }, 1600);
+    }
+    loadQuiz();
+
+    /* ==================== 2. SQL YOMG'IRI ==================== */
+    const sqlCommands = [
+      'SELECT', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'FROM', 'JOIN',
+      'ORDER BY', 'GROUP BY', 'HAVING', 'CREATE', 'DROP', 'ALTER',
+      'PRIMARY KEY', 'FOREIGN KEY', 'VARCHAR', 'INT', 'COUNT', 'DISTINCT', 'LIMIT'
+    ];
+    let rainInterval = null, spawnInterval = null, activeWords = [], rainLives = 3, rainRunning = false;
+
+    function startRainGame() {
+      const arena = document.getElementById('rainArena');
+      const input = document.getElementById('rainInput');
+      arena.innerHTML = '';
+      activeWords = [];
+      rainLives = 3;
+      rainRunning = true;
+      document.getElementById('rainLives').textContent = rainLives;
+      document.getElementById('rainStatus').style.color = '#fde68a';
+      document.getElementById('rainStatus').textContent = "O'yin boshlandi! So'zlarni tez yozing!";
+      input.disabled = false;
+      input.value = '';
+      input.focus();
+
+      clearInterval(rainInterval);
+      clearInterval(spawnInterval);
+      spawnRainWord();
+      spawnInterval = setInterval(spawnRainWord, 2200);
+      rainInterval = setInterval(updateRainWords, 40);
+    }
+
+    function spawnRainWord() {
+      if (!rainRunning) return;
+      const arena = document.getElementById('rainArena');
+      const wordText = sqlCommands[Math.floor(Math.random() * sqlCommands.length)];
+      const el = document.createElement('div');
+      el.className = 'falling-word';
+      el.textContent = wordText;
+      const maxLeft = Math.max(16, arena.clientWidth - 160);
+      el.style.left = Math.floor(Math.random() * maxLeft) + 'px';
+      el.style.top = '0px';
+      arena.appendChild(el);
+      activeWords.push({ text: wordText, y: 0, speed: 1.3 + Math.random() * 0.9, el });
+    }
+
+    function updateRainWords() {
+      const arena = document.getElementById('rainArena');
+      const limitY = arena.clientHeight - 36;
+      for (let i = activeWords.length - 1; i >= 0; i--) {
+        const w = activeWords[i];
+        w.y += w.speed;
+        w.el.style.top = w.y + 'px';
+        if (w.y >= limitY) {
+          w.el.remove();
+          activeWords.splice(i, 1);
+          rainLives--;
+          document.getElementById('rainLives').textContent = rainLives;
+          if (rainLives <= 0) {
+            rainRunning = false;
+            clearInterval(rainInterval);
+            clearInterval(spawnInterval);
+            document.getElementById('rainInput').disabled = true;
+            document.getElementById('rainStatus').style.color = 'var(--danger)';
+            document.getElementById('rainStatus').textContent = "O'yin tugadi. Qayta boshlash uchun 'Boshlash' tugmasini bosing.";
+            break;
+          }
+        }
+      }
+    }
+
+    document.getElementById('rainInput').addEventListener('input', function () {
+      if (!rainRunning) return;
+      const typed = this.value.trim().toUpperCase();
+      const idx = activeWords.findIndex(w => w.text === typed);
+      if (idx !== -1) {
+        activeWords[idx].el.remove();
+        activeWords.splice(idx, 1);
+        this.value = '';
+        addScore(15);
+        document.getElementById('rainStatus').style.color = 'var(--success)';
+        document.getElementById('rainStatus').textContent = `"${typed}" to'g'ri yozildi (+15 ball)`;
+      }
+    });
+
+    /* ==================== 3. SQL DETEKTIV ==================== */
+    const detectiveCases = [
+      {
+        story: "1-topshiriq: 'Tungi' smenada ishlagan va bo'limi 'IT' bo'lgan xodimni 'xodimlar' jadvalidan toping.",
+        tableName: "xodimlar",
+        data: [
+          { id: 1, ism: "Sardor", bolim: "Moliya", smena: "Kunduzgi" },
+          { id: 2, ism: "Malika", bolim: "IT", smena: "Kunduzgi" },
+          { id: 3, ism: "Jasur", bolim: "IT", smena: "Tungi" },
+          { id: 4, ism: "Dilnoza", bolim: "Marketing", smena: "Tungi" }
+        ],
+        check: (q) => q.includes('select') && q.includes('from xodimlar') && q.includes('where') && q.includes('it') && q.includes('tungi'),
+        result: [{ id: 3, ism: "Jasur", bolim: "IT", smena: "Tungi" }]
+      },
+      {
+        story: "2-topshiriq: 'talabalar' jadvalidan bahosi 5 ga teng talabalarni ajratib oling.",
+        tableName: "talabalar",
+        data: [
+          { id: 101, ism: "Sevinchbonu", yonalish: "ATT", baho: 5 },
+          { id: 102, ism: "Bekzod", yonalish: "ATT", baho: 4 },
+          { id: 103, ism: "Madina", yonalish: "AI", baho: 5 }
+        ],
+        check: (q) => q.includes('select') && q.includes('from talabalar') && q.includes('where') && q.includes('baho') && q.includes('5'),
+        result: [
+          { id: 101, ism: "Sevinchbonu", yonalish: "ATT", baho: 5 },
+          { id: 103, ism: "Madina", yonalish: "AI", baho: 5 }
+        ]
+      }
+    ];
+    let caseIdx = 0;
+
+    function renderTable(el, rows) {
+      if (!rows.length) return;
+      const keys = Object.keys(rows[0]);
+      el.innerHTML =
+        '<thead><tr>' + keys.map(k => `<th>${k}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + keys.map(k => `<td>${r[k]}</td>`).join('') + '</tr>').join('') +
+        '</tbody>';
+    }
+
+    function loadDetectiveCase() {
+      const c = detectiveCases[caseIdx];
+      document.getElementById('detectiveStory').textContent = c.story;
+      renderTable(document.getElementById('detectiveTable'), c.data);
+      document.getElementById('detectiveInput').value = '';
+      document.getElementById('detectiveStatus').textContent = '';
+      document.getElementById('detectiveResultWrap').style.display = 'none';
+    }
+
+    function runDetectiveQuery() {
+      const c = detectiveCases[caseIdx];
+      const q = document.getElementById('detectiveInput').value.trim().toLowerCase().replace(/;/g, '');
+      const status = document.getElementById('detectiveStatus');
+      const wrap = document.getElementById('detectiveResultWrap');
+      if (c.check(q)) {
+        status.style.color = 'var(--success)';
+        status.textContent = "To'g'ri so'rov! Natija quyida chiqarildi (+25 ball).";
+        wrap.style.display = 'block';
+        renderTable(document.getElementById('detectiveResultTable'), c.result);
+        addScore(25);
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = `Shart mos kelmadi. Masalan: SELECT * FROM ${c.tableName} WHERE ...`;
+        wrap.style.display = 'none';
+      }
+    }
+
+    function nextDetectiveCase() {
+      caseIdx = (caseIdx + 1) % detectiveCases.length;
+      loadDetectiveCase();
+    }
+    loadDetectiveCase();
+
+    /* ==================== 4. SQL PAZL ==================== */
+    const puzzles = [
+      {
+        task: "'talabalar' jadvalidan 2-kurs talabalarining ismini chiqaruvchi so'rovni yig'ing:",
+        tokens: ["SELECT ism", "FROM talabalar", "WHERE kurs = 2;"]
+      },
+      {
+        task: "'mahsulotlar' jadvalini narxi bo'yicha kamayish tartibida saralang:",
+        tokens: ["SELECT *", "FROM mahsulotlar", "ORDER BY narx", "DESC;"]
+      },
+      {
+        task: "'foydalanuvchilar' jadvaliga yangi ism qo'shish so'rovini yig'ing:",
+        tokens: ["INSERT INTO", "foydalanuvchilar (ism)", "VALUES ('Aziza');"]
+      }
+    ];
+    let puzzleIdx = 0, selectedTokens = [];
+
+    function loadPuzzle() {
+      const p = puzzles[puzzleIdx];
+      puzzleIdx = (puzzleIdx + 1) % puzzles.length;
+      window.currentPuzzleTokens = p.tokens;
+      document.getElementById('puzzleTask').textContent = p.task;
+      document.getElementById('puzzleStatus').textContent = '';
+      resetCurrentPuzzle();
+    }
+
+    function resetCurrentPuzzle() {
+      selectedTokens = [];
+      const drop = document.getElementById('puzzleDropzone');
+      const bank = document.getElementById('puzzleBank');
+      drop.innerHTML = '<span style="color:var(--text-muted); font-size:0.88rem;">Pastdagi bo\'laklarni ketma-ket bosing...</span>';
+      bank.innerHTML = '';
+
+      [...window.currentPuzzleTokens].sort(() => Math.random() - 0.5).forEach(tok => {
+        const chip = document.createElement('button');
+        chip.className = 'puzzle-chip';
+        chip.textContent = tok;
+        chip.onclick = () => {
+          if (selectedTokens.length === 0) drop.innerHTML = '';
+          selectedTokens.push(tok);
+          chip.disabled = true;
+          chip.style.opacity = '0.4';
+          const placed = document.createElement('span');
+          placed.className = 'puzzle-chip';
+          placed.style.background = '#6d28d9';
+          placed.textContent = tok;
+          drop.appendChild(placed);
+        };
+        bank.appendChild(chip);
+      });
+    }
+
+    function checkPuzzle() {
+      const status = document.getElementById('puzzleStatus');
+      if (selectedTokens.join(' ') === window.currentPuzzleTokens.join(' ')) {
+        status.style.color = 'var(--success)';
+        status.textContent = "Ajoyib! So'rov to'g'ri yig'ildi (+20 ball).";
+        addScore(20);
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = "Tartibda xato bor. 'Tozalash' tugmasini bosib qayta urinib ko'ring.";
+      }
+    }
+    loadPuzzle();
+
+    /* ==================== 5. SQL XAKER ==================== */
+    const hackerLevels = [
+      {
+        desc: "1-xato: Kalit so'zlardagi imlo xatolarini to'g'rilang:",
+        bug: "SELEC * FORM talabalar WHER id = 1;",
+        fix: "select * from talabalar where id = 1"
+      },
+      {
+        desc: "2-xato: INSERT buyrug'ida tushib qolgan so'zni qo'shing:",
+        bug: "INSERT kitoblar (nomi) VALUES ('Alkimyogar');",
+        fix: "insert into kitoblar (nomi) values ('alkimyogar')"
+      },
+      {
+        desc: "3-xato: Saralash buyrug'ini to'g'rilang:",
+        bug: "SELECT ism FROM xodimlar ORDER ism ASC;",
+        fix: "select ism from xodimlar order by ism asc"
+      }
+    ];
+    let hackerIdx = 0;
+
+    function loadHackerLevel() {
+      const h = hackerLevels[hackerIdx];
+      document.getElementById('hackerDesc').textContent = h.desc;
+      document.getElementById('hackerBugCode').textContent = h.bug;
+      document.getElementById('hackerInput').value = h.bug;
+      document.getElementById('hackerStatus').textContent = '';
+    }
+
+    function checkHackerFix() {
+      const h = hackerLevels[hackerIdx];
+      const userFix = document.getElementById('hackerInput').value.trim().toLowerCase().replace(/;/g, '').replace(/\s+/g, ' ');
+      const status = document.getElementById('hackerStatus');
+      if (userFix === h.fix) {
+        status.style.color = 'var(--success)';
+        status.textContent = "Xato tuzatildi! (+20 ball)";
+        addScore(20);
+        hackerIdx = (hackerIdx + 1) % hackerLevels.length;
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = "Hali ham xato bor. Kodni qayta tekshiring.";
+      }
+    }
+    loadHackerLevel();
+  </script>
+</body>
+</html>
 
