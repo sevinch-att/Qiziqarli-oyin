@@ -653,3 +653,907 @@
 
     .drawer-top {
       display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+    }
+
+    .drawer-top h4 {
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .drawer-top p {
+      color: #fde68a;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .close-drawer {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .fb-input, .fb-textarea {
+      width: 100%;
+      background: rgba(9, 5, 29, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .fb-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .fb-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fb-item {
+      background: rgba(9, 5, 29, 0.75);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .fb-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #c4b5fd;
+      margin-bottom: 4px;
+    }
+
+    .fb-item-author {
+      font-weight: 700;
+      color: var(--mysql-orange);
+    }
+
+    .fb-item-text {
+      font-size: 0.88rem;
+      color: #f8fafc;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wave-bg">
+    <svg class="wave-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path fill="rgba(109, 40, 217, 0.32)" d="M0,120 C320,240 520,20 920,140 C1180,210 1320,90 1440,150 L1440,0 L0,0 Z"></path>
+      <path fill="rgba(124, 58, 237, 0.24)" d="M0,760 C280,660 560,860 940,720 C1180,630 1310,740 1440,680 L1440,900 L0,900 Z"></path>
+      <path fill="rgba(242, 145, 17, 0.08)" d="M0,830 C360,770 720,890 1120,810 C1280,780 1380,820 1440,800 L1440,900 L0,900 Z"></path>
+
+      <g stroke="rgba(167, 139, 250, 0.25)" stroke-width="2.5" fill="none">
+        <ellipse cx="110" cy="430" rx="46" ry="14"/>
+        <path d="M64 430 v85 a46 14 0 0 0 92 0 v-85"/>
+        <path d="M64 458 a46 14 0 0 0 92 0"/>
+        <path d="M64 486 a46 14 0 0 0 92 0"/>
+
+        <ellipse cx="1330" cy="430" rx="46" ry="14"/>
+        <path d="M1284 430 v85 a46 14 0 0 0 92 0 v-85"/>
+        <path d="M1284 458 a46 14 0 0 0 92 0"/>
+        <path d="M1284 486 a46 14 0 0 0 92 0"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="floating-code-tag" style="top: 16%; left: 16%; font-size: 1.6rem;">&lt;/&gt;</div>
+  <div class="floating-code-tag" style="top: 18%; right: 16%; font-size: 1.6rem;">{}</div>
+  <div class="floating-code-tag" style="bottom: 22%; right: 18%; font-size: 1.6rem;">&lt;/&gt;</div>
+  <div class="floating-code-tag" style="bottom: 24%; left: 18%; font-size: 1.5rem;">+</div>
+
+  <div class="container">
+    <div class="author-banner">
+      <div class="author-info">
+        <h3>
+          <span>Akramova Sevinchbonu</span>
+          <span class="author-badge">A.Sevinch</span>
+        </h3>
+        <div class="author-sub">
+          Andijon Davlat universiteti • Sun'iy intellekt texnologiyalari fakulteti • Axborot tizimlari va texnologiyalari yo'nalishi 2-bosqich talabasi
+        </div>
+      </div>
+      <div class="banner-right">
+        <div class="score-board">
+          Ball: <span id="totalScore">0</span>
+        </div>
+        <button class="btn-exit-game" onclick="openResultModal('exit')">O'yindan chiqish</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="hero-brand">
+        <span class="my-part">My</span><span class="sql-part">SQL</span>
+      </div>
+      <div class="hero-sub">Coding Game</div>
+      <div class="hero-tagline">Play • Learn • Master</div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('quiz', this)">1. Tezkor Test (3 Raund)</button>
+      <button class="tab-btn" onclick="switchTab('rain', this)">2. SQL Yomg'iri</button>
+      <button class="tab-btn" onclick="switchTab('detective', this)">3. SQL Detektiv</button>
+      <button class="tab-btn" onclick="switchTab('puzzle', this)">4. SQL Pazl</button>
+      <button class="tab-btn" onclick="switchTab('hacker', this)">5. SQL Xaker</button>
+      <button class="tab-btn" onclick="switchTab('memory', this)">6. SQL Xotira</button>
+    </nav>
+
+    <!-- 1. TEST (18 SAVOL, 3 RAUND) -->
+    <section id="quiz" class="game-panel active">
+      <div class="panel-header">
+        <div class="panel-title">MySQL Interaktiv Test (18 ta savol • 3 Raund)</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="shuffleQuiz()">Aralashtirish</button>
+          <div id="quizProgress" style="color: var(--mysql-orange); font-weight: 700;">Savol: 1 / 18</div>
+        </div>
+      </div>
+      <div class="round-badge" id="quizRoundBadge">1-Raund: Oson</div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-code-hint" id="quizCodeHint"></div>
+      <div class="options-grid" id="quizOptions"></div>
+      <div class="status-msg" id="quizStatus"></div>
+    </section>
+
+    <!-- 2. SQL YOMG'IRI -->
+    <section id="rain" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Yomg'iri (Tez va xatosiz yozish)</div>
+        <div>
+          <span style="margin-right:14px;">Jon: <b id="rainLives" style="color:var(--danger)">3</b></span>
+          <button class="btn-primary" onclick="startRainGame()">Boshlash</button>
+        </div>
+      </div>
+      <p style="color:var(--text-muted); margin-bottom:12px; font-size:0.9rem;">
+        Tepadan tushayotgan MySQL buyruqlarini pastga yetmasidan xatosiz yozing:
+      </p>
+      <div class="rain-arena" id="rainArena"></div>
+      <div class="rain-controls">
+        <input type="text" id="rainInput" class="code-input" placeholder="MySQL so'zini yozing..." disabled autocomplete="off" />
+      </div>
+      <div class="status-msg" id="rainStatus"></div>
+    </section>
+
+    <!-- 3. SQL DETEKTIV -->
+    <section id="detective" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Detektiv</div>
+        <button class="btn-secondary" onclick="nextDetectiveCase()">Keyingi topshiriq</button>
+      </div>
+      <p id="detectiveStory" style="font-size:1.02rem; margin-bottom:12px;"></p>
+      <div class="db-table-wrap">
+        <table id="detectiveTable"></table>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <input type="text" id="detectiveInput" class="code-input" placeholder="Masalan: SELECT * FROM xodimlar WHERE ..." />
+        <button class="btn-primary" onclick="runDetectiveQuery()">Tekshirish</button>
+      </div>
+      <div class="status-msg" id="detectiveStatus"></div>
+      <div class="db-table-wrap" id="detectiveResultWrap" style="display:none;">
+        <table id="detectiveResultTable"></table>
+      </div>
+    </section>
+
+    <!-- 4. SQL PAZL -->
+    <section id="puzzle" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Pazl</div>
+        <button class="btn-secondary" onclick="loadPuzzle()">Boshqa pazl</button>
+      </div>
+      <p id="puzzleTask" style="margin-bottom:12px; font-size:1.02rem;"></p>
+      <div class="puzzle-dropzone" id="puzzleDropzone"></div>
+      <div class="puzzle-bank" id="puzzleBank"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary" onclick="checkPuzzle()">Tekshirish</button>
+        <button class="btn-secondary" onclick="resetCurrentPuzzle()">Tozalash</button>
+      </div>
+      <div class="status-msg" id="puzzleStatus"></div>
+    </section>
+
+    <!-- 5. SQL XAKER -->
+    <section id="hacker" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Xaker (Xatoni tuzatish)</div>
+        <button class="btn-secondary" onclick="loadHackerLevel()">Keyingi xato</button>
+      </div>
+      <p id="hackerDesc" style="margin-bottom:10px; color:var(--text-muted);"></p>
+      <div class="bug-box" id="hackerBugCode"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="hackerInput" class="code-input" placeholder="To'g'rilangan kodni yozing..." />
+        <button class="btn-primary" onclick="checkHackerFix()">Tuzatish</button>
+      </div>
+      <div class="status-msg" id="hackerStatus"></div>
+    </section>
+
+    <!-- 6. SQL XOTIRA -->
+    <section id="memory" class="game-panel">
+      <div class="panel-header">
+        <div class="panel-title">SQL Xotira: Juftini toping va eslab qoling</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span>Urinishlar: <b id="memoryMoves" style="color:#fde68a;">0</b></span>
+          <button class="btn-primary" onclick="startMemoryGame()">Yangi o'yin</button>
+        </div>
+      </div>
+      <p style="color:var(--text-muted); margin-bottom:14px; font-size:0.9rem;">
+        Ikkita kartochkani oching: MySQL buyrug'i va uning vazifasini bir-biriga moslab toping!
+      </p>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <div class="status-msg" id="memoryStatus"></div>
+    </section>
+  </div>
+
+  <!-- Natija oynasi -->
+  <div class="result-modal-backdrop" id="resultModal">
+    <div class="result-modal">
+      <h3 id="resultModalTitle">O'yin natijasi</h3>
+      <p id="resultModalDesc">Siz to'plagan umumiy ball:</p>
+      <div class="result-score-box">
+        <div class="result-score-num" id="modalTotalScore">0</div>
+        <div class="result-breakdown" id="modalBreakdown"></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closeResultModal(true)">Qayta boshlash</button>
+        <button class="btn-secondary" onclick="closeResultModal(false)">Davom etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Burchakdagi "A.Sevinch yozish" tugmasi -->
+  <button class="feedback-fab" onclick="toggleFeedbackDrawer()">
+    <span>A.Sevinch yozish</span>
+    <span style="font-size:0.8rem; opacity:0.95;">• Talab va takliflar</span>
+  </button>
+
+  <!-- Ochiladigan Talab va Takliflar oynasi -->
+  <aside class="feedback-drawer" id="feedbackDrawer">
+    <div class="drawer-top">
+      <div>
+        <h4>Talab va takliflar</h4>
+        <p>A.Sevinch yozish — fikr va takliflaringizni qoldiring</p>
+      </div>
+      <button class="close-drawer" onclick="toggleFeedbackDrawer()">✕</button>
+    </div>
+
+    <form onsubmit="addFeedback(event)">
+      <input type="text" id="fbName" class="fb-input" placeholder="Ismingiz (masalan: Jasur)" maxlength="40" />
+      <textarea id="fbText" class="fb-textarea" placeholder="Talab yoki taklifingizni shu yerga yozing..." required maxlength="300"></textarea>
+      <button type="submit" class="btn-primary" style="width:100%;">Yozish va saqlash</button>
+    </form>
+
+    <div class="fb-list" id="fbList"></div>
+  </aside>
+
+  <script>
+    /* ==================== BALL VA NATIJA MODALI ==================== */
+    let scoreBySection = { quiz: 0, rain: 0, detective: 0, puzzle: 0, hacker: 0, memory: 0 };
+    let totalScore = 0;
+
+    function addScore(pts, section = 'quiz') {
+      totalScore += pts;
+      if (scoreBySection[section] !== undefined) {
+        scoreBySection[section] += pts;
+      }
+      document.getElementById('totalScore').textContent = totalScore;
+    }
+
+    function openResultModal(reason = 'exit') {
+      const titleEl = document.getElementById('resultModalTitle');
+      const descEl = document.getElementById('resultModalDesc');
+      if (reason === 'lost') {
+        titleEl.textContent = "O'yin tugadi (Jon qolmadi)";
+        descEl.textContent = "Yutqazdingiz, lekin harakat davom etadi! Siz to'plagan ball:";
+      } else {
+        titleEl.textContent = "O'yindan chiqish natijasi";
+        descEl.textContent = "Hozirgacha to'plagan umumiy ballingiz:";
+      }
+
+      document.getElementById('modalTotalScore').textContent = totalScore + " ball";
+      document.getElementById('modalBreakdown').innerHTML =
+        `Test: ${scoreBySection.quiz} • Yomg'ir: ${scoreBySection.rain} • Detektiv: ${scoreBySection.detective}<br>` +
+        `Pazl: ${scoreBySection.puzzle} • Xaker: ${scoreBySection.hacker} • Xotira: ${scoreBySection.memory}`;
+
+      document.getElementById('resultModal').classList.add('open');
+    }
+
+    function closeResultModal(restartAll) {
+      document.getElementById('resultModal').classList.remove('open');
+      if (restartAll) {
+        totalScore = 0;
+        scoreBySection = { quiz: 0, rain: 0, detective: 0, puzzle: 0, hacker: 0, memory: 0 };
+        document.getElementById('totalScore').textContent = 0;
+        currentQuiz = 0;
+        loadQuiz();
+        startMemoryGame();
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    /* ==================== UMUMIY BAZA (FIREBASE) BILAN TALAB VA TAKLIFLAR ==================== */
+    const FIREBASE_DB_URL = 'https://qiziqarli-oyin-default-rtdb.firebaseio.com';
+    const LOCAL_BACKUP_KEY = 'asevinch_mysql_feedback_backup_v3';
+
+    let currentFeedbacks = [
+      {
+        author: "A.Sevinch",
+        text: "Assalomu alaykum! Sayt bo'yicha talab va takliflaringizni yozing — hamma o'qiy oladi.",
+        time: "Bugun"
+      }
+    ];
+
+    function toggleFeedbackDrawer() {
+      document.getElementById('feedbackDrawer').classList.toggle('open');
+      fetchFeedbacksFromCloud();
+    }
+
+    function writeLocalBackup(list) {
+      currentFeedbacks = list;
+      try {
+        window.localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function readLocalBackup() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            currentFeedbacks = parsed;
+          }
+        }
+      } catch (e) {}
+      return currentFeedbacks;
+    }
+
+    async function fetchFeedbacksFromCloud() {
+      readLocalBackup();
+      renderFeedbacks();
+
+      if (!FIREBASE_DB_URL) return;
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/talab_takliflar.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data && typeof data === 'object') {
+          const list = Object.values(data).filter(item => item && item.text);
+          if (list.length > 0) {
+            writeLocalBackup(list);
+            renderFeedbacks();
+          }
+        }
+      } catch (err) {}
+    }
+
+    async function addFeedback(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('fbName');
+      const textInput = document.getElementById('fbText');
+
+      const author = nameInput.value.trim() || 'Mehmon';
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const newEntry = { author, text, time };
+
+      const updated = [...readLocalBackup(), newEntry];
+      writeLocalBackup(updated);
+      renderFeedbacks();
+      textInput.value = '';
+
+      if (FIREBASE_DB_URL) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/talab_takliflar.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newEntry)
+          });
+          await fetchFeedbacksFromCloud();
+        } catch (err) {}
+      }
+    }
+
+    function renderFeedbacks() {
+      const container = document.getElementById('fbList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      currentFeedbacks.slice().reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'fb-item';
+        div.innerHTML = `
+          <div class="fb-item-head">
+            <span class="fb-item-author">${escapeHtml(item.author)}</span>
+            <span>${escapeHtml(item.time || '')}</span>
+          </div>
+          <div class="fb-item-text">${escapeHtml(item.text)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    fetchFeedbacksFromCloud();
+    setInterval(fetchFeedbacksFromCloud, 10000);
+
+    /* ==================== 1. TEZKOR TEST (18 SAVOL, 3 RAUND) ==================== */
+    const initialQuizData = [
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvaldan barcha ma'lumotlarni tanlab olish uchun qaysi buyruq ishlatiladi?", hint: "____ * FROM talabalar;", options: ["SELECT", "EXTRACT", "GET ALL", "OPEN"], answer: 0 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Ma'lumotlarni shart bo'yicha filtrlash buyrug'i qaysi?", hint: "SELECT * FROM xodimlar ____ maosh > 5000000;", options: ["FILTER", "WHERE", "IF", "SEARCH"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvalga yangi yozuv qo'shish uchun qaysi buyruq qo'llaniladi?", hint: "____ ____ talabalar (ism, kurs) VALUES ('Ali', 2);", options: ["ADD RECORD", "INSERT INTO", "PUSH TO", "UPDATE SET"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Mavjud ma'lumotni o'zgartirish buyrug'i qaysi?", hint: "____ talabalar SET baho = 5 WHERE id = 10;", options: ["MODIFY", "CHANGE", "ALTER", "UPDATE"], answer: 3 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Jadvaldan qatorni o'chirish uchun qaysi buyruq yoziladi?", hint: "____ FROM mijozlar WHERE id = 4;", options: ["REMOVE", "DELETE", "DROP ROW", "CLEAR"], answer: 1 },
+      { round: 1, roundLabel: "1-Raund: Oson", pts: 10, q: "Qatorlar sonini hisoblovchi funksiya qaysi?", hint: "SELECT ____(*) FROM buyurtmalar;", options: ["SUM()", "TOTAL()", "COUNT()", "NUMBER()"], answer: 2 },
+
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Natijalarni kamayish tartibida saralash uchun qaysi kalit so'zlar ishlatiladi?", hint: "SELECT * FROM kitoblar ____ ____ narx ____;", options: ["SORT BY / ASC", "ORDER BY / DESC", "GROUP BY / DESC", "RANK BY / LOW"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Takrorlanuvchi qiymatlarsiz noyob natija olish kalit so'zi qaysi?", hint: "SELECT ____ shahar FROM mijozlar;", options: ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Faqat dastlabki 5 ta natijani olish uchun qaysi kalit so'z ishlatiladi?", hint: "SELECT * FROM mahsulotlar ____ 5;", options: ["TOP 5", "LIMIT 5", "FIRST 5", "MAX 5"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Ma'lum bir oraliqdagi qiymatlarni tekshirish operatori qaysi?", hint: "SELECT * FROM mahsulotlar WHERE narx ____ 100 AND 500;", options: ["IN", "BETWEEN", "RANGE", "LIKE"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Matn ichidan 'Ali' bilan boshlanuvchilarni qidirish sharti:", hint: "SELECT * FROM talabalar WHERE ism ____ 'Ali%';", options: ["MATCH", "LIKE", "CONTAINS", "STARTS"], answer: 1 },
+      { round: 2, roundLabel: "2-Raund: Murakkabroq", pts: 15, q: "Guruhlangan natijalarga shart qo'yish uchun nima ishlatiladi?", hint: "SELECT bolim, COUNT(*) FROM xodimlar GROUP BY bolim ____ COUNT(*) > 3;", options: ["WHERE", "HAVING", "FILTER", "IF"], answer: 1 },
+
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Ikki jadvaldagi mos keluvchi yozuvlarni birlashtirish uchun qaysi JOIN ishlatiladi?", hint: "SELECT * FROM talabalar ____ baholar ON talabalar.id = baholar.talaba_id;", options: ["INNER JOIN", "CROSS UNION", "FULL MERGE", "OUTER LINK"], answer: 0 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Jadval tuzilishiga yangi ustun qo'shish buyrug'i qaysi?", hint: "____ TABLE talabalar ADD COLUMN telefon VARCHAR(20);", options: ["UPDATE", "ALTER", "MODIFY", "CHANGE"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Jadvaldagi barcha qatorlarni tezda tozalab, hisoblagichni nolga tushiruvchi buyruq:", hint: "____ TABLE vaqtinchalik_log;", options: ["DELETE ALL", "TRUNCATE", "DROP ROWS", "ERASE"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "NULL qiymatga teng emasligini tekshirishning to'g'ri sintaksisi qaysi?", hint: "SELECT * FROM mijozlar WHERE email ____ ____ ____;", options: ["!= NULL", "= NOT NULL", "IS NOT NULL", "<> NULL"], answer: 2 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Birlamchi kalit (Primary Key) ning asosiy xususiyati qaysi?", hint: "PRIMARY KEY ustuni...", options: ["Takrorlanishi mumkin", "Noyob (UNIQUE) va NULL bo'lmaydi", "Faqat matn bo'ladi", "Avtomatik o'chiriladi"], answer: 1 },
+      { round: 3, roundLabel: "3-Raund: Qiyinroq", pts: 20, q: "Bir nechta tranzaksiyani birgalikda tasdiqlash buyrug'i qaysi?", hint: "START TRANSACTION; ... ____;", options: ["SAVE", "COMMIT", "APPLY", "PUSH"], answer: 1 }
+    ];
+
+    let quizData = [...initialQuizData];
+    let currentQuiz = 0;
+    let quizLocked = false;
+
+    function shuffleQuiz() {
+      quizData = [...initialQuizData].sort(() => Math.random() - 0.5);
+      currentQuiz = 0;
+      loadQuiz();
+      document.getElementById('quizStatus').style.color = '#fde68a';
+      document.getElementById('quizStatus').textContent = "Savollar aralashtirildi! 1-savoldan boshlang.";
+    }
+
+    function loadQuiz() {
+      quizLocked = false;
+      const item = quizData[currentQuiz];
+      document.getElementById('quizProgress').textContent = `Savol: ${currentQuiz + 1} / ${quizData.length}`;
+      document.getElementById('quizRoundBadge').textContent = `${item.roundLabel} (+${item.pts} ball)`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      const hintEl = document.getElementById('quizCodeHint');
+      hintEl.style.display = 'block';
+      hintEl.textContent = item.hint;
+
+      const optBox = document.getElementById('quizOptions');
+      optBox.innerHTML = '';
+      document.getElementById('quizStatus').textContent = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = `${['A', 'B', 'C', 'D'][idx]}) ${opt}`;
+        btn.onclick = () => checkQuizAnswer(idx, btn);
+        optBox.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(selectedIdx, btn) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const item = quizData[currentQuiz];
+      const correctIdx = item.answer;
+      const allBtns = document.querySelectorAll('#quizOptions .option-btn');
+      const status = document.getElementById('quizStatus');
+
+      if (selectedIdx === correctIdx) {
+        btn.classList.add('correct');
+        status.style.color = 'var(--success)';
+        status.textContent = `To'g'ri! (+${item.pts} ball) Keyingi savolga o'tilmoqda...`;
+        addScore(item.pts, 'quiz');
+      } else {
+        btn.classList.add('wrong');
+        allBtns[correctIdx].classList.add('correct');
+        status.style.color = 'var(--danger)';
+        status.textContent = "Noto'g'ri. To'g'ri javob yashil rangda ko'rsatildi.";
+      }
+
+      setTimeout(() => {
+        currentQuiz = (currentQuiz + 1) % quizData.length;
+        loadQuiz();
+      }, 1500);
+    }
+    loadQuiz();
+
+    /* ==================== 2. SQL YOMG'IRI ==================== */
+    const sqlCommands = [
+      'SELECT', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'FROM', 'JOIN',
+      'ORDER BY', 'GROUP BY', 'HAVING', 'CREATE', 'DROP', 'ALTER',
+      'PRIMARY KEY', 'FOREIGN KEY', 'VARCHAR', 'INT', 'COUNT', 'DISTINCT', 'LIMIT'
+    ];
+    let rainInterval = null, spawnInterval = null, activeWords = [], rainLives = 3, rainRunning = false;
+
+    function startRainGame() {
+      const arena = document.getElementById('rainArena');
+      const input = document.getElementById('rainInput');
+      arena.innerHTML = '';
+      activeWords = [];
+      rainLives = 3;
+      rainRunning = true;
+      document.getElementById('rainLives').textContent = rainLives;
+      document.getElementById('rainStatus').style.color = '#fde68a';
+      document.getElementById('rainStatus').textContent = "O'yin boshlandi! So'zlarni tez yozing!";
+      input.disabled = false;
+      input.value = '';
+      input.focus();
+
+      clearInterval(rainInterval);
+      clearInterval(spawnInterval);
+      spawnRainWord();
+      spawnInterval = setInterval(spawnRainWord, 2200);
+      rainInterval = setInterval(updateRainWords, 40);
+    }
+
+    function spawnRainWord() {
+      if (!rainRunning) return;
+      const arena = document.getElementById('rainArena');
+      const wordText = sqlCommands[Math.floor(Math.random() * sqlCommands.length)];
+      const el = document.createElement('div');
+      el.className = 'falling-word';
+      el.textContent = wordText;
+      const maxLeft = Math.max(16, arena.clientWidth - 160);
+      el.style.left = Math.floor(Math.random() * maxLeft) + 'px';
+      el.style.top = '0px';
+      arena.appendChild(el);
+      activeWords.push({ text: wordText, y: 0, speed: 1.3 + Math.random() * 0.9, el });
+    }
+
+    function updateRainWords() {
+      const arena = document.getElementById('rainArena');
+      const limitY = arena.clientHeight - 36;
+      for (let i = activeWords.length - 1; i >= 0; i--) {
+        const w = activeWords[i];
+        w.y += w.speed;
+        w.el.style.top = w.y + 'px';
+        if (w.y >= limitY) {
+          w.el.remove();
+          activeWords.splice(i, 1);
+          rainLives--;
+          document.getElementById('rainLives').textContent = rainLives;
+          if (rainLives <= 0) {
+            rainRunning = false;
+            clearInterval(rainInterval);
+            clearInterval(spawnInterval);
+            document.getElementById('rainInput').disabled = true;
+            document.getElementById('rainStatus').style.color = 'var(--danger)';
+            document.getElementById('rainStatus').textContent = "Yutqazdingiz! Natija oynasi ko'rsatilmoqda...";
+            openResultModal('lost');
+            break;
+          }
+        }
+      }
+    }
+
+    document.getElementById('rainInput').addEventListener('input', function () {
+      if (!rainRunning) return;
+      const typed = this.value.trim().toUpperCase();
+      const idx = activeWords.findIndex(w => w.text === typed);
+      if (idx !== -1) {
+        activeWords[idx].el.remove();
+        activeWords.splice(idx, 1);
+        this.value = '';
+        addScore(15, 'rain');
+        document.getElementById('rainStatus').style.color = 'var(--success)';
+        document.getElementById('rainStatus').textContent = `"${typed}" to'g'ri yozildi (+15 ball)`;
+      }
+    });
+
+    /* ==================== 3. SQL DETEKTIV ==================== */
+    const detectiveCases = [
+      {
+        story: "1-topshiriq: 'Tungi' smenada ishlagan va bo'limi 'IT' bo'lgan xodimni 'xodimlar' jadvalidan toping.",
+        tableName: "xodimlar",
+        data: [
+          { id: 1, ism: "Sardor", bolim: "Moliya", smena: "Kunduzgi" },
+          { id: 2, ism: "Malika", bolim: "IT", smena: "Kunduzgi" },
+          { id: 3, ism: "Jasur", bolim: "IT", smena: "Tungi" },
+          { id: 4, ism: "Dilnoza", bolim: "Marketing", smena: "Tungi" }
+        ],
+        check: (q) => q.includes('select') && q.includes('from xodimlar') && q.includes('where') && q.includes('it') && q.includes('tungi'),
+        result: [{ id: 3, ism: "Jasur", bolim: "IT", smena: "Tungi" }]
+      },
+      {
+        story: "2-topshiriq: 'talabalar' jadvalidan bahosi 5 ga teng talabalarni ajratib oling.",
+        tableName: "talabalar",
+        data: [
+          { id: 101, ism: "Sevinchbonu", yonalish: "ATT", baho: 5 },
+          { id: 102, ism: "Bekzod", yonalish: "ATT", baho: 4 },
+          { id: 103, ism: "Madina", yonalish: "AI", baho: 5 }
+        ],
+        check: (q) => q.includes('select') && q.includes('from talabalar') && q.includes('where') && q.includes('baho') && q.includes('5'),
+        result: [
+          { id: 101, ism: "Sevinchbonu", yonalish: "ATT", baho: 5 },
+          { id: 103, ism: "Madina", yonalish: "AI", baho: 5 }
+        ]
+      }
+    ];
+    let caseIdx = 0;
+
+    function renderTable(el, rows) {
+      if (!rows.length) return;
+      const keys = Object.keys(rows[0]);
+      el.innerHTML =
+        '<thead><tr>' + keys.map(k => `<th>${k}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + keys.map(k => `<td>${r[k]}</td>`).join('') + '</tr>').join('') +
+        '</tbody>';
+    }
+
+    function loadDetectiveCase() {
+      const c = detectiveCases[caseIdx];
+      document.getElementById('detectiveStory').textContent = c.story;
+      renderTable(document.getElementById('detectiveTable'), c.data);
+      document.getElementById('detectiveInput').value = '';
+      document.getElementById('detectiveStatus').textContent = '';
+      document.getElementById('detectiveResultWrap').style.display = 'none';
+    }
+
+    function runDetectiveQuery() {
+      const c = detectiveCases[caseIdx];
+      const q = document.getElementById('detectiveInput').value.trim().toLowerCase().replace(/;/g, '');
+      const status = document.getElementById('detectiveStatus');
+      const wrap = document.getElementById('detectiveResultWrap');
+      if (c.check(q)) {
+        status.style.color = 'var(--success)';
+        status.textContent = "To'g'ri so'rov! Natija quyida chiqarildi (+25 ball).";
+        wrap.style.display = 'block';
+        renderTable(document.getElementById('detectiveResultTable'), c.result);
+        addScore(25, 'detective');
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = `Shart mos kelmadi. Masalan: SELECT * FROM ${c.tableName} WHERE ...`;
+        wrap.style.display = 'none';
+      }
+    }
+
+    function nextDetectiveCase() {
+      caseIdx = (caseIdx + 1) % detectiveCases.length;
+      loadDetectiveCase();
+    }
+    loadDetectiveCase();
+
+    /* ==================== 4. SQL PAZL ==================== */
+    const puzzles = [
+      {
+        task: "'talabalar' jadvalidan 2-kurs talabalarining ismini chiqaruvchi so'rovni yig'ing:",
+        tokens: ["SELECT ism", "FROM talabalar", "WHERE kurs = 2;"]
+      },
+      {
+        task: "'mahsulotlar' jadvalini narxi bo'yicha kamayish tartibida saralang:",
+        tokens: ["SELECT *", "FROM mahsulotlar", "ORDER BY narx", "DESC;"]
+      },
+      {
+        task: "'foydalanuvchilar' jadvaliga yangi ism qo'shish so'rovini yig'ing:",
+        tokens: ["INSERT INTO", "foydalanuvchilar (ism)", "VALUES ('Aziza');"]
+      }
+    ];
+    let puzzleIdx = 0, selectedTokens = [];
+
+    function loadPuzzle() {
+      const p = puzzles[puzzleIdx];
+      puzzleIdx = (puzzleIdx + 1) % puzzles.length;
+      window.currentPuzzleTokens = p.tokens;
+      document.getElementById('puzzleTask').textContent = p.task;
+      document.getElementById('puzzleStatus').textContent = '';
+      resetCurrentPuzzle();
+    }
+
+    function resetCurrentPuzzle() {
+      selectedTokens = [];
+      const drop = document.getElementById('puzzleDropzone');
+      const bank = document.getElementById('puzzleBank');
+      drop.innerHTML = '<span style="color:var(--text-muted); font-size:0.88rem;">Pastdagi bo\'laklarni ketma-ket bosing...</span>';
+      bank.innerHTML = '';
+
+      [...window.currentPuzzleTokens].sort(() => Math.random() - 0.5).forEach(tok => {
+        const chip = document.createElement('button');
+        chip.className = 'puzzle-chip';
+        chip.textContent = tok;
+        chip.onclick = () => {
+          if (selectedTokens.length === 0) drop.innerHTML = '';
+          selectedTokens.push(tok);
+          chip.disabled = true;
+          chip.style.opacity = '0.4';
+          const placed = document.createElement('span');
+          placed.className = 'puzzle-chip';
+          placed.style.background = '#6d28d9';
+          placed.textContent = tok;
+          drop.appendChild(placed);
+        };
+        bank.appendChild(chip);
+      });
+    }
+
+    function checkPuzzle() {
+      const status = document.getElementById('puzzleStatus');
+      if (selectedTokens.join(' ') === window.currentPuzzleTokens.join(' ')) {
+        status.style.color = 'var(--success)';
+        status.textContent = "Ajoyib! So'rov to'g'ri yig'ildi (+20 ball).";
+        addScore(20, 'puzzle');
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = "Tartibda xato bor. 'Tozalash' tugmasini bosib qayta urinib ko'ring.";
+      }
+    }
+    loadPuzzle();
+
+    /* ==================== 5. SQL XAKER ==================== */
+    const hackerLevels = [
+      {
+        desc: "1-xato: Kalit so'zlardagi imlo xatolarini to'g'rilang:",
+        bug: "SELEC * FORM talabalar WHER id = 1;",
+        fix: "select * from talabalar where id = 1"
+      },
+      {
+        desc: "2-xato: INSERT buyrug'ida tushib qolgan so'zni qo'shing:",
+        bug: "INSERT kitoblar (nomi) VALUES ('Alkimyogar');",
+        fix: "insert into kitoblar (nomi) values ('alkimyogar')"
+      },
+      {
+        desc: "3-xato: Saralash buyrug'ini to'g'rilang:",
+        bug: "SELECT ism FROM xodimlar ORDER ism ASC;",
+        fix: "select ism from xodimlar order by ism asc"
+      }
+    ];
+    let hackerIdx = 0;
+
+    function loadHackerLevel() {
+      const h = hackerLevels[hackerIdx];
+      document.getElementById('hackerDesc').textContent = h.desc;
+      document.getElementById('hackerBugCode').textContent = h.bug;
+      document.getElementById('hackerInput').value = h.bug;
+      document.getElementById('hackerStatus').textContent = '';
+    }
+
+    function checkHackerFix() {
+      const h = hackerLevels[hackerIdx];
+      const userFix = document.getElementById('hackerInput').value.trim().toLowerCase().replace(/;/g, '').replace(/\s+/g, ' ');
+      const status = document.getElementById('hackerStatus');
+      if (userFix === h.fix) {
+        status.style.color = 'var(--success)';
+        status.textContent = "Xato tuzatildi! (+20 ball)";
+        addScore(20, 'hacker');
+        hackerIdx = (hackerIdx + 1) % hackerLevels.length;
+      } else {
+        status.style.color = 'var(--danger)';
+        status.textContent = "Hali ham xato bor. Kodni qayta tekshiring.";
+      }
+    }
+    loadHackerLevel();
+
+    /* ==================== 6. SQL XOTIRA (MEMORY CARDS) ==================== */
+    const memoryPairs = [
+      { id: 1, cmd: "SELECT", desc: "Ma'lumotni tanlab olish" },
+      { id: 2, cmd: "WHERE", desc: "Shart bo'yicha filtrlash" },
+      { id: 3, cmd: "INSERT INTO", desc: "Yangi qator qo'shish" },
+      { id: 4, cmd: "UPDATE", desc: "Ma'lumotni yangilash" },
+      { id: 5, cmd: "DELETE", desc: "Qatorni o'chirish" },
+      { id: 6, cmd: "ORDER BY", desc: "Tartiblash / saralash" }
+    ];
+
+    let memoryDeck = [];
+    let flippedCards = [];
+    let memoryLocked = false;
+    let memoryMoves = 0;
+    let matchedCount = 0;
+
+    function startMemoryGame() {
+      const grid = document.getElementById('memoryGrid');
+      if (!grid) return;
+
+      flippedCards = [];
+      memoryLocked = false;
+      memoryMoves = 0;
+      matchedCount = 0;
+      document.getElementById('memoryMoves').textContent = 0;
+      document.getElementById('memoryStatus').style.color = '#fde68a';
+      document.getElementById('memoryStatus').textContent = "Kartochkalarni ochib, juftini toping!";
+
+      const cards = [];
+      memoryPairs.forEach(p => {
+        cards.push({ pairId: p.id, text: p.cmd, type: 'cmd' });
+        cards.push({ pairId: p.id, text: p.desc, type: 'desc' });
+      });
+
+      memoryDeck = cards.sort(() => Math.random() - 0.5);
+      grid.innerHTML = '';
+
+      memoryDeck.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'memory-card';
+        btn.dataset.index = idx;
+        btn.textContent = "SQL ?";
+        btn.onclick = () => flipMemoryCard(btn, card);
+        grid.appendChild(btn);
+      });
+    }
+
+    function flipMemoryCard(btn, card) {
+      if (memoryLocked) return;
+      if (btn.classList.contains('open') || btn.classList.contains('matched')) return;
+
+      btn.classList.add('open');
+      btn.textContent = card.text;
+      flippedCards.push({ btn, card });
+
+      if (flippedCards.length === 2) {
+        memoryMoves++;
+        document.getElementById('memoryMoves').textContent = memoryMoves;
+        memoryLocked = true;
+
+        const [first, second] = flippedCards;
+        if (first.card.pairId === second.card.pairId && first.card.type !== second.card.type) {
+          first.btn.classList.remove('open');
+          second.btn.classList.remove('open');
+          first.btn.classList.add('matched');
+          second.btn.classList.add('matched');
+          matchedCount++;
+          flippedCards = [];
+          memoryLocked = false;
+
+          addScore(20, 'memory');
+
+          if (matchedCount === memoryPairs.length) {
+            document.getElementById('memoryStatus').style.color = 'var(--success)';
+            document.getElementById('memoryStatus').textContent =
+              `Barakalla! Barcha juftliklar ${memoryMoves} urinishda topildi!`;
+          } else {
+            document.getElementById('memoryStatus').style.color = 'var(--success)';
+            document.getElementById('memoryStatus').textContent = "To'g'ri juftlik topildi (+20 ball)!";
+          }
+        } else {
+          setTimeout(() => {
+            first.btn.classList.remove('open');
+            second.btn.classList.remove('open');
+            first.btn.textContent = "SQL ?";
+            second.btn.textContent = "SQL ?";
+            flippedCards = [];
+            memoryLocked = false;
+          }, 850);
+        }
+      }
+    }
+
+    startMemoryGame();
+  </script>
+</body>
+</html>
